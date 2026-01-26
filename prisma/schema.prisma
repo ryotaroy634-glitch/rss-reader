@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Source {
+  id          String    @id @default(cuid())
+  name        String
+  url         String    @unique
+  category    Category
+  type        SourceType
+  feedUrl     String?
+  useScraping Boolean   @default(false)
+  lastFetched DateTime?
+  lastError   String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  articles    Article[]
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  title       String
+  url         String
+  urlHash     String   @unique
+  summary     String?
+  content     String?
+  publishedAt DateTime?
+  fetchedAt   DateTime @default(now())
+  isRead      Boolean  @default(false)
+  sourceId    String
+  source      Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sourceId])
+  @@index([publishedAt])
+  @@index([isRead])
+}
+
+model FetchLog {
+  id        String   @id @default(cuid())
+  sourceId  String
+  success   Boolean
+  message   String?
+  articles  Int      @default(0)
+  duration  Int
+  createdAt DateTime @default(now())
+
+  @@index([sourceId])
+  @@index([createdAt])
+}
+
+enum Category {
+  NEWS_MEDIA
+  TECH_COMPANY
+  SEMICONDUCTOR
+}
+
+enum SourceType {
+  RSS
+  ATOM
+  SCRAPING
+}
