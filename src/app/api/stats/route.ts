@@ -18,9 +18,6 @@ export async function GET() {
       prisma.fetchLog.findMany({
         take: 10,
         orderBy: { createdAt: 'desc' },
-        include: {
-          // Note: we don't have a relation defined, so we'll fetch separately
-        },
       }),
       prisma.article.groupBy({
         by: ['sourceId'],
